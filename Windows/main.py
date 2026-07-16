@@ -1,10 +1,11 @@
 import sys
 import time
 import tkinter as tk
+# noinspection PyUnusedImports
 from tkinter import font as tkfont
 
 start_timest = 0
-after_id = None
+after_id = ''
 
 # ── 配色 ──
 BG_DARK = "#1a1a2e"
@@ -33,6 +34,7 @@ def get_elapsed():
 
 def tick():
     text_wl.config(text=f"学习中...  {get_elapsed()}")
+    # noinspection PyTypeChecker
     w_learn.after(1000, tick)
 
 
@@ -58,6 +60,7 @@ def pause():
     w_learn.withdraw()
     w_rest.deiconify()
     w_rest.attributes("-topmost", True)
+    # noinspection PyTypeChecker
     after_id = w_rest.after(1000 * (rest_min * 60 + rest_sec), continue_)
 
 
@@ -79,6 +82,7 @@ def stop():
         w_rest.after_cancel(after_id)
     w_learn.destroy()
     w_rest.destroy()
+    w_help.destroy()
     sys.exit()
 
 
@@ -91,6 +95,10 @@ def make_btn(parent, text, command, bg, fg="white", size=18):
         bd=0, padx=30, pady=10,
         cursor="hand2"
     )
+
+
+def show_help():
+    w_help.deiconify()
 
 
 # ── 主窗口 ──
@@ -108,6 +116,8 @@ tk.Label(frame_main, text="⚡", font=("Segoe UI Emoji", 48), bg=BG_DARK, fg=ACC
 tk.Label(frame_main, text="小A时间管理", font=("微软雅黑", 28, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack()
 tk.Label(frame_main, text="专注 · 休息 · 循环", font=("微软雅黑", 12), bg=BG_DARK, fg=TEXT_DIM).pack(pady=(4, 30))
 make_btn(frame_main, "▶  开始专注", start, BTN_GREEN, size=20).pack(pady=10)
+tk.Button(frame_main, text="?", font=("微软雅黑", 12, "bold"), bg=BG_DARK, fg=TEXT_WHITE, bd=0, padx=30, pady=10,
+          cursor="hand2", command=show_help).pack(anchor="sw", side="bottom")
 
 # ── 学习窗口 ──
 w_learn = tk.Toplevel(w)
@@ -140,7 +150,17 @@ tk.Label(frame_rest, text="休息中...", font=("微软雅黑", 24, "bold"), bg=
 tk.Label(frame_rest, text="放松一下，或跳过直接继续", font=("微软雅黑", 11), bg=BG_MID, fg=TEXT_DIM).pack(pady=(0, 30))
 make_btn(frame_rest, "⏭  跳过休息", continue_, BTN_YELLOW, fg=BG_DARK).pack(pady=10)
 
+# —— 帮助窗口 ——
+w_help = tk.Toplevel(w)
+w_help.title("小A时间管理 - 帮助")
+w_help.geometry("420x400")
+w_help.configure(bg=BG_DARK)
+w_help.resizable(False, False)
+w_help.protocol("WM_DELETE_WINDOW", stop)
+tk.Label(w_help, text="TODO", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack(pady=10)  # TODO
+
 if __name__ == '__main__':
     w_learn.withdraw()
     w_rest.withdraw()
+    w_help.withdraw()
     w.mainloop()
