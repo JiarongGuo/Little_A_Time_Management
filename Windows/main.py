@@ -3,6 +3,11 @@ import time
 import tkinter as tk
 # noinspection PyUnusedImports
 from tkinter import font as tkfont
+from tkinter import messagebox as msg
+
+#============================== REMEMBER TO TURN IT OFF! ==============================#
+DEVELOPING_FLAG = False
+#============================== REMEMBER TO TURN IT OFF! ==============================#
 
 start_timest = 0
 after_id = ''
@@ -39,6 +44,7 @@ def tick():
 
 
 def start():
+    w_help.withdraw()
     w.withdraw()
     w_learn.deiconify()
     w_learn.attributes("-fullscreen", True)
@@ -77,13 +83,13 @@ def continue_():
     tick()
 
 
-def stop():
-    if after_id is not None:
+def stop(status=0):
+    if after_id != '':
         w_rest.after_cancel(after_id)
     w_learn.destroy()
     w_rest.destroy()
     w_help.destroy()
-    sys.exit()
+    sys.exit(status)
 
 
 def make_btn(parent, text, command, bg, fg="white", size=18):
@@ -99,6 +105,16 @@ def make_btn(parent, text, command, bg, fg="white", size=18):
 
 def show_help():
     w_help.deiconify()
+
+
+# noinspection PyPep8Naming
+def DEV_dummy(dev_message):
+    if DEVELOPING_FLAG:
+        msg.showinfo("dummy", "dummy")
+    else:
+        msg.showerror('错误', '开发时使用的临时函数未被去除，请联系作者（iakioi2011@outlook.com或B站@AKer在此）,并提供以下信息：'
+                      f'DEV_dummy, {dev_message}')
+        stop(1)
 
 
 # ── 主窗口 ──
@@ -156,11 +172,16 @@ w_help.title("小A时间管理 - 帮助")
 w_help.geometry("420x400")
 w_help.configure(bg=BG_DARK)
 w_help.resizable(False, False)
-w_help.protocol("WM_DELETE_WINDOW", stop)
-tk.Label(w_help, text="TODO", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack(pady=10)  # TODO
+# tk.Label(w_help, text="TOD O", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack(pady=10)  # T ODO
+frame_help = tk.Frame(w_help, bg=BG_DARK)
+frame_help.place(relx=0.5, rely=0.5, anchor="center")
+
+make_btn(frame_help, "使用帮助", lambda: DEV_dummy('help.btn_usage'), BTN_RED, fg=TEXT_WHITE).pack()
 
 if __name__ == '__main__':
     w_learn.withdraw()
     w_rest.withdraw()
     w_help.withdraw()
     w.mainloop()
+
+#============================== REMEMBER TO TURN DEV FLAG OFF! ==============================#
