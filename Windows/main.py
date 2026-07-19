@@ -1,13 +1,28 @@
+import os.path
 import sys
 import time
 import tkinter as tk
 # noinspection PyUnusedImports
 from tkinter import font as tkfont
 from tkinter import messagebox as msg
+from functools import wraps
 
-#============================== REMEMBER TO TURN IT OFF! ==============================#
-DEVELOPING_FLAG = False
-#============================== REMEMBER TO TURN IT OFF! ==============================#
+# ============================== REMEMBER TO TURN IT OFF! ============================== #
+DEVELOPING_FLAG = True
+# ============================== REMEMBER TO TURN IT OFF! ============================== #
+
+
+# noinspection PyPep8Naming
+def DEV(func):
+    @wraps(func)
+    def wrapper(dev_message):
+        if DEVELOPING_FLAG:
+            func()
+        else:
+            msg.showerror('错误', f'开发时使用的临时函数未被去除，请联系作者（iakioi2011@outlook.com或B站@AKer在此）,并提供以下信息：{os.linesep}'
+                          f'{func.__name__}, {dev_message}')
+    return wrapper
+
 
 start_timest = 0
 after_id = ''
@@ -44,7 +59,7 @@ def tick():
 
 
 def start():
-    w_help.withdraw()
+    # w_help.withdraw()
     w.withdraw()
     w_learn.deiconify()
     w_learn.attributes("-fullscreen", True)
@@ -72,9 +87,9 @@ def pause():
 
 def continue_():
     global after_id, start_timest
-    if after_id is not None:
+    if after_id != '':
         w_rest.after_cancel(after_id)
-        after_id = None
+        after_id = ''
     w_rest.attributes("-topmost", False)
     w_rest.withdraw()
     w_learn.deiconify()
@@ -83,13 +98,13 @@ def continue_():
     tick()
 
 
-def stop(status=0):
+def stop():
     if after_id != '':
         w_rest.after_cancel(after_id)
     w_learn.destroy()
     w_rest.destroy()
     w_help.destroy()
-    sys.exit(status)
+    sys.exit()
 
 
 def make_btn(parent, text, command, bg, fg="white", size=18):
@@ -105,16 +120,14 @@ def make_btn(parent, text, command, bg, fg="white", size=18):
 
 def show_help():
     w_help.deiconify()
+    w_help.transient(w)  # 移到这里，deiconify 之后
+    w_help.grab_set()
+    w.wait_window(w_help)
 
 
-# noinspection PyPep8Naming
-def DEV_dummy(dev_message):
-    if DEVELOPING_FLAG:
-        msg.showinfo("dummy", "dummy")
-    else:
-        msg.showerror('错误', '开发时使用的临时函数未被去除，请联系作者（iakioi2011@outlook.com或B站@AKer在此）,并提供以下信息：'
-                      f'DEV_dummy, {dev_message}')
-        stop(1)
+@DEV
+def dummy():
+    msg.showinfo("dummy", "dummy")
 
 
 # ── 主窗口 ──
@@ -133,7 +146,7 @@ tk.Label(frame_main, text="小A时间管理", font=("微软雅黑", 28, "bold"),
 tk.Label(frame_main, text="专注 · 休息 · 循环", font=("微软雅黑", 12), bg=BG_DARK, fg=TEXT_DIM).pack(pady=(4, 30))
 make_btn(frame_main, "▶  开始专注", start, BTN_GREEN, size=20).pack(pady=10)
 tk.Button(frame_main, text="?", font=("微软雅黑", 12, "bold"), bg=BG_DARK, fg=TEXT_WHITE, bd=0, padx=30, pady=10,
-          cursor="hand2", command=show_help).pack(anchor="sw", side="bottom")
+          cursor="hand2", command=show_help).pack(anchor="se", side="bottom")
 
 # ── 学习窗口 ──
 w_learn = tk.Toplevel(w)
@@ -172,11 +185,14 @@ w_help.title("小A时间管理 - 帮助")
 w_help.geometry("420x400")
 w_help.configure(bg=BG_DARK)
 w_help.resizable(False, False)
+# w_help.transient(w)
 # tk.Label(w_help, text="TOD O", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack(pady=10)  # T ODO
 frame_help = tk.Frame(w_help, bg=BG_DARK)
 frame_help.place(relx=0.5, rely=0.5, anchor="center")
 
-make_btn(frame_help, "使用帮助", lambda: DEV_dummy('help.btn_usage'), BTN_RED, fg=TEXT_WHITE).pack()
+make_btn(frame_help, "使用帮助", lambda: dummy('help.btn_usage'), BTN_RED, fg=TEXT_WHITE).pack(pady=10)
+make_btn(frame_help, "关于", lambda: dummy('help.about'), BTN_YELLOW, fg=TEXT_WHITE).pack(pady=10)
+make_btn(frame_help, "开放源代码许可", lambda: dummy('help.OS'), BTN_GREEN, fg=TEXT_WHITE).pack(pady=10)
 
 if __name__ == '__main__':
     w_learn.withdraw()
@@ -184,4 +200,4 @@ if __name__ == '__main__':
     w_help.withdraw()
     w.mainloop()
 
-#============================== REMEMBER TO TURN DEV FLAG OFF! ==============================#
+# ============================== REMEMBER TO TURN DEV FLAG OFF! ============================== #
