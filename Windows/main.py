@@ -1,3 +1,20 @@
+"""
+    Little A Time Manager - A time managing tool for students.
+    Copyright (C) 2026 Guo Jiarong (iakioi2011@outlook.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+"""
 import os.path
 import sys
 import time
@@ -6,6 +23,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import messagebox as msg
 from functools import wraps
+from OpenSource import OS
 
 # ============================== REMEMBER TO TURN IT OFF! ============================== #
 DEVELOPING_FLAG = True
@@ -15,13 +33,35 @@ DEVELOPING_FLAG = True
 # noinspection PyPep8Naming
 def DEV(func):
     @wraps(func)
-    def wrapper(dev_message):
+    def wrapper(dev_message, *args, **kwargs):
         if DEVELOPING_FLAG:
-            func()
+            log = f'[DEV] {dev_message} called {func.__name__}('
+            for x in args:
+                log += f'{x}, '
+            for k, v in kwargs:
+                log += f'{k}={v}, '
+            if args or kwargs:
+                log = log[:-2]
+            log += ')'
+            print(log)
+            return func(*args, **kwargs)
         else:
-            msg.showerror('错误', f'开发时使用的临时函数未被去除，请联系作者（iakioi2011@outlook.com或B站@AKer在此）,并提供以下信息：{os.linesep}'
+            msg.showerror('错误',
+                          f'开发时使用的临时函数未被去除，请联系作者（iakioi2011@outlook.com或B站@AKer在此）,并提供以下信息：{os.linesep}'
                           f'{func.__name__}, {dev_message}')
+            return None
+
     return wrapper
+
+
+@DEV
+def dummy():
+    msg.showinfo("dummy", "dummy")
+
+
+@DEV
+def dev_var(s):
+    return s
 
 
 start_timest = 0
@@ -125,9 +165,26 @@ def show_help():
     w.wait_window(w_help)
 
 
-@DEV
-def dummy():
-    msg.showinfo("dummy", "dummy")
+def show_help_usage():
+    w_help_usage.deiconify()
+    w_help_usage.transient(w_help)
+    w_help_usage.grab_set()
+    w_help.wait_window(w_help_usage)
+
+
+def show_help_about():
+    w_help_about.deiconify()
+    w_help_about.transient(w_help)
+    w_help_about.grab_set()
+    w_help.wait_window(w_help_about)
+
+
+# noinspection PyPep8Naming
+def show_help_OS():
+    w_help_OS.deiconify()
+    w_help_OS.transient(w_help)
+    w_help_OS.grab_set()
+    w_help.wait_window(w_help_OS)
 
 
 # ── 主窗口 ──
@@ -185,19 +242,65 @@ w_help.title("小A时间管理 - 帮助")
 w_help.geometry("420x400")
 w_help.configure(bg=BG_DARK)
 w_help.resizable(False, False)
-# w_help.transient(w)
-# tk.Label(w_help, text="TOD O", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=TEXT_WHITE).pack(pady=10)  # T ODO
+
 frame_help = tk.Frame(w_help, bg=BG_DARK)
 frame_help.place(relx=0.5, rely=0.5, anchor="center")
 
-make_btn(frame_help, "使用帮助", lambda: dummy('help.btn_usage'), BTN_RED, fg=TEXT_WHITE).pack(pady=10)
-make_btn(frame_help, "关于", lambda: dummy('help.about'), BTN_YELLOW, fg=TEXT_WHITE).pack(pady=10)
-make_btn(frame_help, "开放源代码许可", lambda: dummy('help.OS'), BTN_GREEN, fg=TEXT_WHITE).pack(pady=10)
+make_btn(frame_help, "使用帮助", show_help_usage, BTN_RED, fg=TEXT_WHITE).pack(pady=10)
+make_btn(frame_help, "关于", show_help_about, BTN_YELLOW, fg=TEXT_WHITE).pack(pady=10)
+make_btn(frame_help, "开放源代码许可", show_help_OS, BTN_GREEN, fg=TEXT_WHITE).pack(pady=10)
+
+w_help_usage = tk.Toplevel(w_help)
+w_help_usage.title("小A时间管理 - 使用帮助")
+w_help_usage.geometry("420x400")
+w_help_usage.configure(bg=BG_DARK)
+w_help_usage.resizable(False, False)
+
+frame_help_usage = tk.Frame(w_help_usage, bg=BG_DARK)
+frame_help_usage.place(relx=0.5, rely=0.5, anchor="center")
+
+tk.Label(frame_help_usage, text="使用帮助", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=ACCENT).pack(pady=(0, 10))
+tk.Label(frame_help_usage, text=dev_var('help.w_usage.dummy', 'dummy'), font=("微软雅黑", 12), bg=BG_DARK,
+         fg=TEXT_WHITE).pack(pady=(0, 10))
+
+w_help_about = tk.Toplevel(w_help)
+w_help_about.title("小A时间管理 - 关于")
+w_help_about.geometry("420x400")
+w_help_about.configure(bg=BG_DARK)
+w_help_about.resizable(False, False)
+
+frame_help_about = tk.Frame(w_help_about, bg=BG_DARK)
+frame_help_about.place(relx=0.5, rely=0.5, anchor="center")
+
+tk.Label(frame_help_about, text="关于", font=("微软雅黑", 24, "bold"), bg=BG_DARK, fg=ACCENT).pack(pady=(0, 10))
+tk.Label(frame_help_about, text=dev_var('help.w_about.dummy', 'dummy'), font=("微软雅黑", 12), bg=BG_DARK,
+         fg=TEXT_WHITE).pack(pady=(0, 10))
+
+w_help_OS = tk.Toplevel(w_help)
+w_help_OS.title("小A时间管理 - 开放源代码许可")
+w_help_OS.geometry("800x600")
+w_help_OS.configure(bg=BG_DARK)
+# w_help_OS.resizable(False, False)
+
+frame_help_OS = tk.Frame(w_help_OS, bg=BG_DARK)
+frame_help_OS.place(relx=0.5, rely=0.5, anchor="center")
+
+# noinspection PyTypeChecker
+scroll = tk.Scrollbar(frame_help_OS, orient=tk.VERTICAL)
+# noinspection PyTypeChecker
+scroll.pack(side=tk.RIGHT, fill=tk.Y)
+txt = tk.Text(frame_help_OS, font=("微软雅黑", 12), bg=BG_DARK, fg=TEXT_WHITE, wrap="word",yscrollcommand=scroll.set)
+txt.pack(pady=(0, 10), expand=True, fill="both")
+scroll.config(command=txt.yview)
+txt.insert(tk.END, OS)
 
 if __name__ == '__main__':
     w_learn.withdraw()
     w_rest.withdraw()
     w_help.withdraw()
+    w_help_usage.withdraw()
+    w_help_about.withdraw()
+    w_help_OS.withdraw()
     w.mainloop()
 
 # ============================== REMEMBER TO TURN DEV FLAG OFF! ============================== #
