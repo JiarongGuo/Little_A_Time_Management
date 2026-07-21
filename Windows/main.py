@@ -289,10 +289,12 @@ frame_help_OS.place(relx=0.5, rely=0.5, anchor="center")
 scroll = tk.Scrollbar(frame_help_OS, orient=tk.VERTICAL)
 # noinspection PyTypeChecker
 scroll.pack(side=tk.RIGHT, fill=tk.Y)
-txt = tk.Text(frame_help_OS, font=("微软雅黑", 12), bg=BG_DARK, fg=TEXT_WHITE, wrap="word",yscrollcommand=scroll.set)
+txt = tk.Text(frame_help_OS, font=("微软雅黑", 12), bg=BG_DARK, fg=TEXT_WHITE, wrap="word", yscrollcommand=scroll.set)
 txt.pack(pady=(0, 10), expand=True, fill="both")
 scroll.config(command=txt.yview)
 txt.insert(tk.END, OS)
+# noinspection PyTypeChecker
+txt.config(state=tk.DISABLED)
 
 if __name__ == '__main__':
     w_learn.withdraw()
